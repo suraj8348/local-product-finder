@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Product Finder</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Ctext x='50%25' y='55%25' font-family='Arial,sans-serif' font-size='14' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'%3ELP%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <span class="logo">LP</span>
+      <div>
+        <h1>Local Product Finder</h1>
+        <p class="tagline">Compare nearby prices, stock confirmation times, and demand gaps</p>
+      </div>
+    </div>
+    <nav class="nav-right">
+      <a class="btn btn-outline" href="/docs" target="_blank" rel="noopener">API Docs</a>
+      <button class="btn btn-outline" id="btnRefresh" type="button">Refresh</button>
+      <button class="btn btn-outline-danger" id="btnResetDemo" type="button">Reset Demo</button>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="stats-row">
+      <button class="stat stat-link" id="cardRequests" type="button">
+        <span class="stat-label">Product Requests</span>
+        <strong id="statRequests">0</strong>
+        <span class="stat-hint">Browse all &rarr;</span>
+      </button>
+      <button class="stat stat-link" id="cardShops" type="button">
+        <span class="stat-label">Nearby Shops</span>
+        <strong id="statShops">0</strong>
+        <span class="stat-hint">Open shop portal &rarr;</span>
+      </button>
+      <button class="stat stat-link" id="cardAvgResp" type="button">
+        <span class="stat-label">Avg Response Time</span>
+        <strong id="statAvgResp">0m</strong>
+        <span class="stat-hint">View analytics &rarr;</span>
+      </button>
+      <button class="stat stat-link" id="cardFresh" type="button">
+        <span class="stat-label">Fresh Offers (&le;2h)</span>
+        <strong id="statFresh">0</strong>
+        <span class="stat-hint">Compare offers &rarr;</span>
+      </button>
+      <button class="stat stat-link" id="cardUnmet" type="button">
+        <span class="stat-label">Unmet Demand Items</span>
+        <strong id="statUnmet">0</strong>
+        <span class="stat-hint">View gaps &rarr;</span>
+      </button>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="explore" type="button">Requests &amp; Offers</button>
+        <button class="tab" data-tab="request" type="button">Ask Nearby Shops</button>
+        <button class="tab" data-tab="shop" type="button">Shop Portal</button>
+        <button class="tab" data-tab="analytics" type="button">Analytics &amp; Power BI</button>
+      </div>
+
+      <!-- TAB 1: Shopper Explore -->
+      <div id="tab-explore" class="tab-panel active">
+        <div class="filter-row">
+          <input id="searchInput" placeholder="Search product, brand, or area..." />
+          <label class="inline-check">
+            <input type="checkbox" id="chkUnmetOnly" /> Unmet only (0 in-stock offers)
+          </label>
+          <button class="btn btn-secondary btn-sm" id="btnApplyFilter" type="button">Filter</button>
+        </div>
+
+        <div class="explore-grid">
+          <div id="requestsList" class="requests-list"></div>
+          <div id="detailPane" class="detail-pane">
+            <div class="empty">Click any product request on the left to compare nearby offers and stock confirmation times.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Create Product Request -->
+      <div id="tab-request" class="tab-panel">
+        <form id="requestForm" class="big-form">
+          <div class="form-grid">
+            <label>Product Name
+              <input name="product_name" placeholder="e.g. USB-C 100W GaN Charger" required />
+            </label>
+            <label>Category
+              <select name="category" required>
+                <option value="Electronics">Electronics</option>
+                <option value="Pharmacy">Pharmacy</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Books & Stationery">Books &amp; Stationery</option>
+                <option value="Sports">Sports</option>
+                <option value="Home & Kitchen">Home &amp; Kitchen</option>
+                <option value="Groceries">Groceries</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+            <label>Brand (optional)
+              <input name="brand" placeholder="e.g. Anker, Sony, 3M" />
+            </label>
+            <label>Your Name
+              <input name="shopper_name" placeholder="Your name" required />
+            </label>
+            <label>Quick Area Preset
+              <select id="presetArea">
+                <option value="">Pick an area...</option>
+                <option value="Main Market|28.5452|77.1930">Main Market</option>
+                <option value="Library Road|28.5466|77.1914">Library Road</option>
+                <option value="Metro Gate 2|28.5519|77.1988">Metro Gate 2</option>
+                <option value="Sports Complex|28.5430|77.1958">Sports Complex</option>
+                <option value="Ring Road|28.5418|77.1872">Ring Road</option>
+              </select>
+            </label>
+            <label>Area Name
+              <input name="area_name" id="areaName" value="Main Market" required />
+            </label>
+            <label>Latitude
+              <input name="latitude" id="reqLat" type="number" step="any" value="28.5452" required />
+            </label>
+            <label>Longitude
+              <input name="longitude" id="reqLng" type="number" step="any" value="77.1930" required />
+            </label>
+            <label>Search Radius (km)
+              <input name="radius_km" type="number" step="0.5" min="0.5" max="50" value="5" required />
+            </label>
+          </div>
+          <label>Notes for Shops
+            <textarea name="notes" rows="2" placeholder="Color, size, model, or urgency..."></textarea>
+          </label>
+          <label>Optional Product Photo (JPG, PNG, or WEBP, max 5 MB)
+            <input name="photo" id="reqPhoto" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" />
+          </label>
+          <div>
+            <button class="btn btn-primary" type="submit">Send Request to Nearby Stores</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 3: Shop Portal -->
+      <div id="tab-shop" class="tab-panel">
+        <div class="shop-notice">
+          Demo shops all use <code>X-Shop-Key</code>: <code>demo-shop-key</code>. Submitting an offer calculates <code>response_minutes</code> automatically for Power BI analytics.
+        </div>
+        <div class="split-grid">
+          <form id="offerForm" class="sub-card">
+            <h3>Post or Update Price / Availability</h3>
+            <label>Shop
+              <select id="offerShopSelect" required></select>
+            </label>
+            <label>Product Request
+              <select id="offerRequestSelect" required></select>
+            </label>
+            <label>X-Shop-Key
+              <input id="offerShopKey" value="demo-shop-key" required />
+            </label>
+            <div class="form-grid-2">
+              <label>Price (&#8377;)
+                <input id="offerPrice" type="number" step="0.01" min="0" value="499" required />
+              </label>
+              <label>Quantity
+                <input id="offerQty" type="number" min="0" value="3" required />
+              </label>
+            </div>
+            <label class="inline-check">
+              <input type="checkbox" id="offerInStock" checked /> Currently in stock
+            </label>
+            <label>Short Note
+              <input id="offerNote" placeholder="e.g. Ready at counter 2" />
+            </label>
+            <button class="btn btn-primary" type="submit">Submit / Confirm Offer</button>
+          </form>
+
+          <div class="sub-card">
+            <h3>Registered Nearby Shops</h3>
+            <div id="shopsList" class="shops-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Analytics & Power BI -->
+      <div id="tab-analytics" class="tab-panel">
+        <div class="export-bar">
+          <div>
+            <strong>Power BI CSV Data Feeds</strong>
+            <p class="muted">Import these directly into Power BI Desktop (Get Data &rarr; Text/CSV or Web URL) or connect to the SQL views in <code>sql/analytics_queries.sql</code>.</p>
+          </div>
+          <div class="export-links">
+            <a class="btn btn-outline btn-sm" href="/api/analytics/export/requests.csv">Requests CSV</a>
+            <a class="btn btn-outline btn-sm" href="/api/analytics/export/offers.csv">Offers CSV</a>
+            <a class="btn btn-outline btn-sm" href="/api/analytics/export/response-times.csv">Response Times CSV</a>
+            <a class="btn btn-primary btn-sm" href="/api/analytics/export/unmet-demand.csv">Unmet Demand CSV</a>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="sub-card">
+            <h3>Store Response Times (lower is faster)</h3>
+            <div id="responseChart" class="chart-list"></div>
+          </div>
+          <div class="sub-card">
+            <h3>Unmet Demand (0 Local In-Stock Offers)</h3>
+            <div id="unmetChart" class="chart-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Local Product Finder &middot; FastAPI + MySQL / SQLite + SQL Views + Power BI
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

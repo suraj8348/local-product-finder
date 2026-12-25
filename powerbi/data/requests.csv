@@ -1,0 +1,13 @@
+id,product_name,normalized_name,category,brand,area_name,latitude,longitude,status,created_at
+1,Sony WH-CH520 Headphones,sony whch520 headphones,Electronics,Sony,Main Market,28.545,77.1926,ANSWERED,2026-12-24T12:15:54.308236
+2,Digital Thermometer,digital thermometer,Pharmacy,Omron,Library Road,28.5462,77.1918,ANSWERED,2026-12-25T06:15:54.308236
+3,Badminton Racket Yonex GR303,badminton racket yonex gr303,Sports,Yonex,Sports Complex,28.5428,77.1955,ANSWERED,2026-12-24T22:15:54.308236
+4,USB-C 100W GaN Charger,usbc 100w gan charger,Electronics,Anker,Main Market,28.5452,77.193,OPEN,2026-12-23T10:15:54.308236
+5,USB-C 100W GaN Charger,usbc 100w gan charger,Electronics,UGreen,Metro Gate 2,28.5522,77.1984,OPEN,2026-12-24T04:15:54.308236
+6,USB-C 100W GaN Charger,usbc 100w gan charger,Electronics,Anker,Library Road,28.547,77.1905,OPEN,2026-12-24T19:15:54.308236
+7,USB-C 100W GaN Charger,usbc 100w gan charger,Electronics,Samsung,Ring Road,28.5418,77.1872,OPEN,2026-12-25T10:15:54.308236
+8,Raspberry Pi 5 8GB,raspberry pi 5 8gb,Electronics,Raspberry Pi,CS Block,28.5485,77.1915,OPEN,2026-12-22T16:15:54.308236
+9,Raspberry Pi 5 8GB,raspberry pi 5 8gb,Electronics,Raspberry Pi,Main Market,28.5459,77.1924,OPEN,2026-12-23T20:15:54.308236
+10,Raspberry Pi 5 8GB,raspberry pi 5 8gb,Electronics,Raspberry Pi,Metro Gate 2,28.5515,77.1992,OPEN,2026-12-25T04:15:54.308236
+11,N95 Respirator Box (20pc),n95 respirator box 20pc,Pharmacy,3M,Library Road,28.5465,77.1912,OPEN,2026-12-24T08:15:54.308236
+12,N95 Respirator Box (20pc),n95 respirator box 20pc,Pharmacy,3M,Sports Complex,28.5435,77.196,OPEN,2026-12-25T08:15:54.308236

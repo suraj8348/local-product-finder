@@ -1,0 +1,47 @@
+{
+  "info": {
+    "name": "Local Product Finder",
+    "description": "Postman collection for shopper product requests, photo uploads, shop offers, stock re-confirmation, and Power BI analytics exports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8001" },
+    { "key": "shopKey", "value": "demo-shop-key" },
+    { "key": "requestId", "value": "1" },
+    { "key": "offerId", "value": "3" }
+  ],
+  "item": [
+    { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/api/health" } },
+    { "name": "List Shops", "request": { "method": "GET", "url": "{{baseUrl}}/api/shops" } },
+    { "name": "List Requests", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests" } },
+    { "name": "List Unmet Demand Requests", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests?unmet_only=true" } },
+    { "name": "Request Detail (Sort by Freshness)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/{{requestId}}?sort_by=freshness" } },
+    {
+      "name": "Post / Update Shop Offer",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Shop-Key", "value": "{{shopKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shop_id\": 1,\n  \"price\": 4399,\n  \"in_stock\": true,\n  \"stock_quantity\": 3,\n  \"note\": \"Available now\"\n}"
+        },
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/offers"
+      }
+    },
+    {
+      "name": "Confirm Still In Stock",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-Shop-Key", "value": "{{shopKey}}" }],
+        "url": "{{baseUrl}}/api/offers/{{offerId}}/confirm-stock"
+      }
+    },
+    { "name": "Analytics Summary", "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics/summary" } },
+    { "name": "Shop Response Times", "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics/response-times" } },
+    { "name": "Unmet Demand Report", "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics/unmet-demand" } },
+    { "name": "Export Unmet Demand CSV (Power BI)", "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics/export/unmet-demand.csv" } }
+  ]
+}

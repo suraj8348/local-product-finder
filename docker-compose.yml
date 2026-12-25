@@ -1,0 +1,39 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: productfinder-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: product_finder_db
+      MYSQL_USER: pf_user
+      MYSQL_PASSWORD: pf_password
+      MYSQL_ROOT_PASSWORD: root_dev_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/analytics_queries.sql:/docker-entrypoint-initdb.d/02-analytics-views.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_dev_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build: .
+    container_name: productfinder-api
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://pf_user:pf_password@mysql:3306/product_finder_db
+      AUTO_CREATE_TABLES: "true"
+      AUTO_SEED: "true"
+      ALLOW_DEMO_RESET: "true"
+    ports:
+      - "8001:8001"
+
+volumes:
+  mysql_data:
