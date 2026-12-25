@@ -55,8 +55,8 @@ async function loadAll() {
   if (reqRes.ok) {
     state.requests = reqRes.data;
     if (!state.requests.some((r) => r.id === state.selectedRequestId)) {
-      const answered = state.requests.find((r) => r.in_stock_count > 0);
-      state.selectedRequestId = answered ? answered.id : (state.requests[0]?.id ?? null);
+      const best = [...state.requests].sort((a, b) => b.in_stock_count - a.in_stock_count)[0];
+      state.selectedRequestId = best ? best.id : null;
     }
   }
   if (shopRes.ok) state.shops = shopRes.data;
@@ -396,5 +396,12 @@ function wireEvents() {
   });
 }
 
+function handleHash() {
+  const tab = window.location.hash.replace(/^#/, "");
+  if (["explore", "request", "shop", "analytics"].includes(tab)) {
+    switchTab(tab);
+  }
+}
+
 wireEvents();
-loadAll();
+loadAll().then(handleHash);

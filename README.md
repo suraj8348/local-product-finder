@@ -2,6 +2,14 @@
 
 A backend and analytics project built with **Python, FastAPI, MySQL, SQL, and Power BI** that lets shoppers share a product photo, request prices and stock availability from nearby stores, see when stock was last confirmed before travelling, and analyze store response times and unmet demand gaps in Power BI.
 
+## Screenshots
+
+### Price & Stock Freshness Comparison (FRESH / RECENT / STALE)
+![Local Product Finder Dashboard](docs/screenshots/dashboard.png)
+
+### Analytics & Power BI CSV Data Feeds
+![Local Product Finder Analytics](docs/screenshots/analytics.png)
+
 ## What It Does
 
 1. **Shopper Requests with Photos (`app/routers/requests.py`):**
